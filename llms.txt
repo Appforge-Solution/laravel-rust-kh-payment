@@ -1,0 +1,38 @@
+# laravel-kh-payment (Rust)
+
+> K&H Payment Gateway (K&H Pénzforgalmi Szolgáltató, khpos.hu) eAPI v1.0 async client for Rust 2024 (Tokio + reqwest/rustls, pure-Rust rsa 0.10 + SHA-256), MIT. Crate `laravel-kh-payment`, lib `laravel_kh_payment`. Laravel for Rust 0.3 provider behind the default `laravel` feature.
+
+## Install
+
+- laravel-kh-payment = "0.1" (or default-features = false without Laravel for Rust)
+- Agent skill: npx skills add Appforge-Solution/laravel-rust-kh-payment
+
+## Laravel for Rust
+
+- providers.add(KhPaymentServiceProvider); inject Inject<KhPaymentManager>. Config section KhPaymentConfig (adjust with config.section_mut::<KhPaymentConfig>()). Half-configured accounts fail at boot.
+- Env: KH_PAYMENT_SANDBOX (default true; false/0/no/off = production), KH_PAYMENT_ACCOUNT, KH_PAYMENT_GATEWAY_PUBLIC_KEY, KH_PAYMENT_BASE_URL, KH_PAYMENT_{HUF,EUR,USD}_MERCHANT_ID + _PRIVATE_KEY (PEM, "\n"-escaped PEM or path), KH_PAYMENT_ACCOUNTS=a,b with KH_PAYMENT_<NAME>_MERCHANT_ID/_PRIVATE_KEY/_CURRENCY.
+
+## API
+
+- Client::new(MerchantConfig) -> Result<Client>; Client::with_http_client(cfg, reqwest::Client); .with_clock(Fn() -> DateTime<Utc>). MerchantConfig::new(merchant_id, private_key: impl Into<Secret>).name().currency(Currency).environment(Environment).gateway_public_key().base_url(); pub field timeout.
+- Client async: init(&PaymentRequest) -> Result<PaymentResult>; status(pay_id); close(pay_id, Option<i64>); reverse(pay_id); refund(pay_id, Option<i64>); echo() (POST); echo_get() (GET). Sync: process_url(pay_id) -> Result<String>; verify_return(impl IntoIterator<Item=(K,V)>) -> Result<PaymentResult>. Accessors: name, merchant_id, currency, environment, base_url.
+- KhPaymentManager::new(Vec<MerchantConfig>, Option<String>), from_clients, from_config(&KhPaymentConfig), from_env(); accounts(), account(name), default_account(), for_currency(Currency), init(&req) (routes by currency), verify_return(params) (any account).
+- PaymentRequest::new(order_no ≤10 digits, Currency, total_amount minor units, return_url ≤300) .item(name ≤20, qty ≥1, line amount) .item_with_description(.., desc ≤40) (1–2 items, sum = total) .return_method(ReturnMethod::Post|Get) .authorize_only() .pay_method(PayMethod::Card|CardLowValue) .custom_payment(Option<DateTime<Utc>>) .language("hu") .ttl_sec(300..=1800) .merchant_data(raw; Base64 ≤255) .customer(Customer) .order(Order).
+- Currency::{Huf, Eur, Usd} (FromStr). Customer/CustomerAccount/CustomerLogin/Order/Address/GiftCards: pub Option fields, Default.
+- PaymentResult {pay_id, dttm, result_code, result_message, payment_status_code, auth_code, customer_code, status_detail, merchant_data (decoded on return), raw}; is_ok(), status() -> Option<PaymentStatus>, is_paid(). EchoResult {dttm, result_code, result_message}; is_ok().
+- PaymentStatus (1..10): Initiated, InProgress, Cancelled, Confirmed, Reversed, Denied, WaitingForSettlement, Settled, RefundProcessing, Returned; from_code, code, label, is_paid (4,7,8), is_failed (3,5,6), is_pending, is_refunded, can_close, can_reverse, can_refund.
+- Error: Validation, Config, InvalidSignature, InvalidResponse, Transport, Api {http_status, result_code, result_message} (unsigned non-200).
+- Helpers: text_to_sign, format_dttm, parse_private_key(&Secret), parse_public_key, SANDBOX_URL, PRODUCTION_URL, SANDBOX_PUBLIC_KEY, PRODUCTION_PUBLIC_KEY, RESPONSE_FIELDS, RETURN_FIELDS, Secret (Debug/Display "[redacted]").
+
+## Protocol rules
+
+- RSA PKCS#1 v1.5 SHA-256, Base64; values in spec order joined by "|", absent optionals skipped, booleans true/false, raw UTF-8.
+- Answers: payId|dttm|resultCode|resultMessage|paymentStatus|authCode|customerCode|statusDetail (echo: dttm|resultCode|resultMessage). Return: payId|dttm|resultCode|resultMessage|paymentStatus|authCode|merchantData|statusDetail.
+- dttm YYYYMMDDHHMMSS Europe/Budapest. Amounts minor units; HUF multiples of 100.
+
+## Links
+
+- Source: https://github.com/Appforge-Solution/laravel-rust-kh-payment
+- PHP: https://github.com/Appforge-Solution/laravel-kh-payment · Go: https://github.com/Appforge-Solution/laravel-go-kh-payment
+- Protocol: https://github.com/khpos/Payment-gateway_EN/wiki
+- Maintainer: [AppForge Solution Kft.](https://appforge.hu) — custom enterprise ERP, e-commerce, and production AI engineering in Budapest & the EU.
