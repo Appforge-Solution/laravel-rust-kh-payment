@@ -1,0 +1,46 @@
+[package]
+name = "laravel-kh-payment"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "K&H Payment Gateway (K&H Pénzforgalmi Szolgáltató, khpos.hu eAPI v1.0) client for Rust and Laravel for Rust: RSA SHA-256 signed requests, verified responses and return callbacks."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/Appforge-Solution/laravel-rust-kh-payment"
+homepage = "https://appforge.hu"
+documentation = "https://docs.rs/laravel-kh-payment"
+keywords = ["payment", "khpos", "payment-gateway", "hungary", "laravel"]
+categories = ["api-bindings", "web-programming::http-client", "finance"]
+include = ["src/**", "keys/**", "Cargo.toml", "README.md", "LICENSE", "SECURITY.md", "CHANGELOG.md", "llms.txt", "skills/**"]
+
+[lib]
+name = "laravel_kh_payment"
+
+[features]
+default = ["laravel"]
+laravel = ["dep:laravel-rust"]
+
+[dependencies]
+base64 = "0.23.1"
+chrono = { version = "0.4.46", default-features = false, features = ["std", "clock"] }
+chrono-tz = "0.10.4"
+laravel-rust = { version = "0.3", default-features = false, optional = true }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2", "charset"] }
+rsa = { version = "0.10", default-features = false, features = ["std", "encoding", "getrandom", "pkcs1v15"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+thiserror = "2.0.21"
+url = "2.5.9"
+webpki-root-certs = "1"
+
+[dev-dependencies]
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "net", "io-util", "sync", "time"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
+
+# RSA key generation in tests is slow without optimizations.
+[profile.dev.package.rsa]
+opt-level = 3
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+[profile.dev.package.crypto-primes]
+opt-level = 3
