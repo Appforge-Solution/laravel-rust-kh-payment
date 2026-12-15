@@ -2,6 +2,13 @@
 
 > K&H Payment Gateway (K&H Pénzforgalmi Szolgáltató, khpos.hu) eAPI v1.0 async client for Rust 2024 (Tokio + reqwest/rustls, pure-Rust rsa 0.10 + SHA-256), MIT. Crate `laravel-kh-payment`, lib `laravel_kh_payment`. Laravel for Rust 0.3 provider behind the default `laravel` feature.
 
+## Entry points
+
+- [Quickstart and configuration](https://github.com/Appforge-Solution/laravel-rust-kh-payment/blob/main/README.md)
+- [Security policy](https://github.com/Appforge-Solution/laravel-rust-kh-payment/blob/main/SECURITY.md)
+- [Integration skill](https://github.com/Appforge-Solution/laravel-rust-kh-payment/blob/main/skills/laravel-rust-kh-payment/SKILL.md)
+- [API reference on docs.rs](https://docs.rs/laravel-kh-payment)
+
 ## Install
 
 - laravel-kh-payment = "0.1" (or default-features = false without Laravel for Rust)
